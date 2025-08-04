@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha Coleção</title>
+    <!-- Incluindo o Tailwind CSS para estilização -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos personalizados para a animação de loading */
+        .loader {
+            border-top-color: #3498db;
+            -webkit-animation: spinner 1.5s linear infinite;
+            animation: spinner 1.5s linear infinite;
+        }
+
+        @-webkit-keyframes spinner {
+            0% { -webkit-transform: rotate(0deg); }
+            100% { -webkit-transform: rotate(360deg); }
+        }
+
+        @keyframes spinner {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="mb-8">
+            <h1 class="text-4xl font-bold text-gray-800">📚 Minha Coleção de Livros e Gibis</h1>
+            <p class="text-gray-600">Gerencie seus itens de forma fácil e rápida.</p>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Coluna do Formulário -->
+            <div class="lg:col-span-1 bg-white p-6 rounded-lg shadow-md h-fit">
+                <h2 id="form-title" class="text-2xl font-semibold mb-4 text-gray-700">Adicionar Novo Item</h2>
+                <form id="item-form" class="space-y-4">
+                    <input type="hidden" id="item-id">
+                    
+                    <!-- ATUALIZADO: Elemento para exibir mensagens de sucesso/erro -->
+                    <div id="form-message" class="hidden p-3 text-sm rounded-lg" role="alert"></div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600 mb-1">Tipo</label>
+                        <select id="tipo" required class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                            <option value="livro">Livro</option>
+                            <option value="gibi">Gibi</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="titulo_portugues" class="block text-sm font-medium text-gray-600 mb-1">Título em Português</label>
+                        <input type="text" id="titulo_portugues" required class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+
+                    <div>
+                        <label for="titulo_original" class="block text-sm font-medium text-gray-600 mb-1">Título Original</label>
+                        <input type="text" id="titulo_original" class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+
+                    <div>
+                        <label for="autor" class="block text-sm font-medium text-gray-600 mb-1">Autor</label>
+                        <input type="text" id="autor" class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+
+                    <div id="desenhista-field">
+                        <label for="desenhista" class="block text-sm font-medium text-gray-600 mb-1">Desenhista</label>
+                        <input type="text" id="desenhista" class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+
+                    <div>
+                        <label for="editora" class="block text-sm font-medium text-gray-600 mb-1">Editora</label>
+                        <input type="text" id="editora" class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="ano" class="block text-sm font-medium text-gray-600 mb-1">Ano</label>
+                            <input type="number" id="ano" class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="edicao" class="block text-sm font-medium text-gray-600 mb-1">Edição</label>
+                            <input type="text" id="edicao" class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="isbn" class="block text-sm font-medium text-gray-600 mb-1">ISBN</label>
+                        <input type="text" id="isbn" class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+
+                    <div>
+                        <label for="idioma" class="block text-sm font-medium text-gray-600 mb-1">Idioma</label>
+                        <input type="text" id="idioma" class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+
+                    <div class="flex space-x-2 pt-2">
+                        <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300">Salvar</button>
+                        <button type="button" id="cancel-btn" class="w-full bg-gray-500 text-white py-2 px-4 rounded-md hover:bg-gray-600 transition duration-300 hidden">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Coluna da Lista de Itens -->
+            <div class="lg:col-span-2 bg-white p-6 rounded-lg shadow-md">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-700">Itens Cadastrados</h2>
+                <div id="loading" class="flex justify-center items-center h-40">
+                    <div class="loader ease-linear rounded-full border-8 border-t-8 border-gray-200 h-24 w-24"></div>
+                </div>
+                <div id="items-list" class="space-y-3 hidden">
+                    <!-- Os itens serão inseridos aqui via JavaScript -->
+                </div>
+                 <p id="empty-message" class="text-center text-gray-500 mt-8 hidden">Nenhum item encontrado. Adicione um novo item no formulário ao lado!</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const apiUrl = '/api/items';
+        const form = document.getElementById('item-form');
+        const formTitle = document.getElementById('form-title');
+        const itemsList = document.getElementById('items-list');
+        const loadingIndicator = document.getElementById('loading');
+        const emptyMessage = document.getElementById('empty-message');
+        const cancelBtn = document.getElementById('cancel-btn');
+        const tipoSelect = document.getElementById('tipo');
+        const desenhistaField = document.getElementById('desenhista-field');
+        const formMessage = document.getElementById('form-message');
+
+        const showFormMessage = (message, isError = false) => {
+            formMessage.textContent = message;
+            formMessage.className = isError 
+                ? 'p-3 text-sm text-red-800 rounded-lg bg-red-50' 
+                : 'p-3 text-sm text-green-800 rounded-lg bg-green-50';
+            formMessage.classList.remove('hidden');
+        };
+
+        const hideFormMessage = () => {
+            formMessage.classList.add('hidden');
+        };
+
+        const toggleDesenhistaField = () => {
+            desenhistaField.style.display = tipoSelect.value === 'gibi' ? 'block' : 'none';
+        };
+
+        tipoSelect.addEventListener('change', toggleDesenhistaField);
+
+        const fetchItems = async () => {
+            loadingIndicator.style.display = 'flex';
+            itemsList.style.display = 'none';
+            emptyMessage.style.display = 'none';
+
+            try {
+                const response = await fetch(apiUrl);
+                if (!response.ok) {
+                    const errorData = await response.text();
+                    throw new Error(`Erro do servidor: ${response.status} - ${errorData}`);
+                }
+                const items = await response.json();
+                
+                itemsList.innerHTML = '';
+
+                if (!items || items.length === 0) {
+                    emptyMessage.style.display = 'block';
+                } else {
+                    items.forEach(item => {
+                        const itemElement = document.createElement('div');
+                        itemElement.className = 'p-4 border rounded-lg bg-gray-50 flex justify-between items-center';
+                        itemElement.innerHTML = `
+                            <div>
+                                <p class="font-bold text-lg text-gray-800">${item.titulo_portugues} <span class="text-sm font-normal text-white ${item.tipo === 'livro' ? 'bg-green-500' : 'bg-purple-500'} px-2 py-0.5 rounded-full">${item.tipo}</span></p>
+                                <p class="text-sm text-gray-600">${item.autor?.String || 'N/A'} ${item.tipo === 'gibi' && item.desenhista?.String ? `(Arte: ${item.desenhista.String})` : ''}</p>
+                                <p class="text-xs text-gray-500">${item.editora?.String || 'N/A'} - ${item.ano?.Int64 || 'N/A'}</p>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button onclick="editItem(${item.id})" class="bg-yellow-500 text-white px-3 py-1 rounded-md text-sm hover:bg-yellow-600 transition">Editar</button>
+                                <button onclick="deleteItem(${item.id})" class="bg-red-600 text-white px-3 py-1 rounded-md text-sm hover:bg-red-700 transition">Excluir</button>
+                            </div>
+                        `;
+                        itemsList.appendChild(itemElement);
+                    });
+                     itemsList.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                itemsList.innerHTML = `<p class="text-red-500 text-center">${error.message}</p>`;
+                itemsList.style.display = 'block';
+            } finally {
+                loadingIndicator.style.display = 'none';
+            }
+        };
+
+        const editItem = async (id) => {
+            hideFormMessage();
+            try {
+                const response = await fetch(apiUrl);
+                const items = await response.json();
+                const item = items.find(i => i.id === id);
+
+                if (item) {
+                    document.getElementById('item-id').value = item.id;
+                    document.getElementById('tipo').value = item.tipo;
+                    document.getElementById('titulo_portugues').value = item.titulo_portugues;
+                    document.getElementById('titulo_original').value = item.titulo_original.String || '';
+                    document.getElementById('autor').value = item.autor.String || '';
+                    document.getElementById('desenhista').value = item.desenhista.String || '';
+                    document.getElementById('editora').value = item.editora.String || '';
+                    document.getElementById('ano').value = item.ano.Int64 || '';
+                    document.getElementById('edicao').value = item.edicao.String || '';
+                    document.getElementById('isbn').value = item.isbn.String || '';
+                    document.getElementById('idioma').value = item.idioma.String || '';
+                    
+                    formTitle.textContent = 'Editar Item';
+                    cancelBtn.style.display = 'block';
+                    toggleDesenhistaField();
+                    window.scrollTo(0, 0);
+                }
+            } catch (error) {
+                console.error('Erro ao preparar edição:', error);
+            }
+        };
+
+        const deleteItem = async (id) => {
+            if (!confirm('Tem certeza que deseja excluir este item?')) return;
+
+            try {
+                const response = await fetch(`${apiUrl}/${id}`, { method: 'DELETE' });
+                if (!response.ok) throw new Error('Falha ao excluir');
+                fetchItems();
+            } catch (error) {
+                console.error('Erro ao excluir:', error);
+                alert(`Não foi possível excluir o item: ${error.message}`);
+            }
+        };
+        
+        const resetForm = () => {
+            form.reset();
+            document.getElementById('item-id').value = '';
+            formTitle.textContent = 'Adicionar Novo Item';
+            cancelBtn.style.display = 'none';
+            toggleDesenhistaField();
+        };
+
+        cancelBtn.addEventListener('click', () => {
+            resetForm();
+            hideFormMessage();
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideFormMessage();
+
+            const id = document.getElementById('item-id').value;
+            const itemData = {
+                tipo: document.getElementById('tipo').value,
+                titulo_portugues: document.getElementById('titulo_portugues').value,
+                titulo_original: { String: document.getElementById('titulo_original').value, Valid: document.getElementById('titulo_original').value !== '' },
+                autor: { String: document.getElementById('autor').value, Valid: document.getElementById('autor').value !== '' },
+                desenhista: { String: document.getElementById('desenhista').value, Valid: document.getElementById('desenhista').value !== '' },
+                editora: { String: document.getElementById('editora').value, Valid: document.getElementById('editora').value !== '' },
+                ano: { Int64: parseInt(document.getElementById('ano').value, 10) || 0, Valid: document.getElementById('ano').value !== '' },
+                edicao: { String: document.getElementById('edicao').value, Valid: document.getElementById('edicao').value !== '' },
+                isbn: { String: document.getElementById('isbn').value, Valid: document.getElementById('isbn').value !== '' },
+                idioma: { String: document.getElementById('idioma').value, Valid: document.getElementById('idioma').value !== '' },
+            };
+
+            const method = id ? 'PUT' : 'POST';
+            const url = id ? `${apiUrl}/${id}` : apiUrl;
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(itemData),
+                });
+
+                if (!response.ok) {
+                     const errorData = await response.text();
+                    throw new Error(`Falha ao salvar. Servidor respondeu com: ${response.status} - ${errorData}`);
+                }
+                
+                showFormMessage('Item salvo com sucesso!');
+                setTimeout(hideFormMessage, 4000);
+                
+                resetForm();
+                fetchItems();
+            } catch (error) {
+                console.error('Erro ao salvar:', error);
+                showFormMessage(error.message, true);
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchItems();
+            toggleDesenhistaField();
+        });
+    </script>
+</body>
+</html>
